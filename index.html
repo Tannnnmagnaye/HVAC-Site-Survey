@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HVAC Survey">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>HVAC Site Survey</title>
+<style>
+:root{--bg:#eceded;--panel:#fff;--ink:#1a1a1a;--mute:#666;--line:#d4d4d4;--red:#c8102e;--redsoft:#fbe6ea;--ok:#2e7d4f;--oksoft:#e0f1e7;--bar:#111;--soft:#f6f6f6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--panel:#1d1d1d;--ink:#eee;--mute:#a0a0a0;--line:#333;--red:#ee3b55;--redsoft:#3a1820;--ok:#5cc189;--oksoft:#16301f;--bar:#000;--soft:#242424}}
+:root[data-theme="dark"]{--bg:#121212;--panel:#1d1d1d;--ink:#eee;--mute:#a0a0a0;--line:#333;--red:#ee3b55;--redsoft:#3a1820;--ok:#5cc189;--oksoft:#16301f;--bar:#000;--soft:#242424}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+.top{background:var(--bar);color:#fff;border-bottom:4px solid var(--red);padding:14px 20px}
+.top small{color:#bbb;font-size:12px}
+.top h1{margin:2px 0 0;font-size:21px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px;min-width:0}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:7px 8px;width:100%;min-width:0}
+:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.tabs{display:flex;gap:4px;margin:0 0 12px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+.btn,.tabs button{font:700 13px Arial,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:9px 14px;cursor:pointer;width:auto}
+.tabs button.on,.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.tabs .sp{flex:1}
+.panel{display:none}.panel.on{display:block}
+.area{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:14px;overflow:hidden}
+.area>h2{margin:0;padding:10px 14px;font-size:15px;background:var(--bar);color:#fff;border-left:5px solid var(--red);display:flex;justify-content:space-between;gap:10px;cursor:pointer}
+.area>h2 em{font-style:normal;font-weight:400;font-size:12px;color:#ccc}
+.area.col .body{display:none}
+.body{padding:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.plc{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:14px}
+.plc.yes{border-left:4px solid var(--ok)}
+.plc h3,.body h3{margin:0 0 8px;font-size:13px}
+.eq{border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px}
+.eq .g{margin-bottom:0}
+.eq .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:12px;color:var(--mute)}
+.add{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px}
+.add label{flex:1;min-width:200px}
+.x{background:none;border:1px solid var(--line);color:var(--mute);border-radius:4px;cursor:pointer;padding:4px 9px;font-size:13px}
+.x:hover{border-color:var(--red);color:var(--red)}
+.mute{color:var(--mute)}
+.card h3{margin:0 0 6px;font-size:15px}
+.card>p.mute{margin:0 0 10px}
+textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;width:100%;resize:vertical;min-height:84px}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 12px;margin:8px 0 12px}
+.chk label{display:flex;gap:8px;align-items:flex-start;padding:7px 9px;border:1px solid var(--line);border-radius:4px;cursor:pointer}
+.chk label.on{background:var(--oksoft);border-color:var(--ok)}
+.chk.pain label.on{background:var(--redsoft);border-color:var(--red)}
+.chk input{width:auto;margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:10px}
+.stat b{display:block;font-size:26px}
+.sum h3{margin:16px 0 6px;font-size:14px}
+.sum table{border-collapse:collapse;width:100%}
+.sum th,.sum td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+.sum th{font-size:12px;color:var(--mute)}
+.sum td.n,.sum th.n{text-align:right}
+.tools{display:none;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.sum{overflow-x:auto}
+@media(max-width:640px){
+.wrap{padding:10px 10px 110px}
+.top{padding:10px 14px}.top h1{font-size:18px}
+.tabs{position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:20}
+.tabs .sp,#copy,#print,#theme{display:none}
+.tabs button[data-p]{padding:12px 4px;font-size:12px;line-height:1.2}
+input,select,textarea{font-size:16px;padding:11px 10px}
+.btn{padding:12px 14px}
+.g{grid-template-columns:1fr}
+.eq .g{grid-template-columns:1fr 1fr}
+.eq .g>label:first-child,.eq .g>label:last-child{grid-column:1/-1}
+.chk{grid-template-columns:1fr}.chk label{padding:11px}
+.chk input{width:20px;height:20px}
+.add{flex-direction:column;align-items:stretch}.add label{min-width:0}.add .btn{width:100%}
+.area>h2{padding:14px}
+.stats{grid-template-columns:1fr 1fr}
+.sum th,.sum td{padding:6px 4px;font-size:13px}
+.tools{display:grid}
+}
+@media print{.tabs,.btn,.x,.add{display:none!important}.panel{display:block!important}body{background:#fff}.area.col .body{display:block}.area,.eq{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="top"><small>Controtek Solutions Inc.</small><h1>HVAC Site Survey</h1></div>
+<div class="wrap">
+
+<div class="card info" id="info"></div>
+
+<div class="tabs" id="tabs">
+  <button data-p="p0" class="on">Pre-assessment info</button>
+  <button data-p="p1">Survey</button>
+  <button data-p="p2">Summary</button>
+  <span class="sp"></span>
+  <button id="copy">Copy for Excel</button>
+  <button id="print">Print / PDF</button>
+  <button id="theme">Dark / light</button>
+</div>
+
+<div class="panel on" id="p0"><div id="pre"></div></div>
+
+<div class="panel" id="p1">
+  <div id="areas"></div>
+  <button class="btn red" id="addarea">Add area</button>
+</div>
+
+<div class="panel" id="p2"><div class="card sum" id="sum"></div></div>
+
+<div class="tools"><button class="btn" data-proxy="copy">Copy for Excel</button><button class="btn" data-proxy="print">Print / PDF</button><button class="btn" data-proxy="theme">Dark / light</button></div>
+<p><button class="btn" id="reset">Clear all survey data</button> <span id="msg" class="mute"></span></p>
+</div>
+
+<script>
+var TYPES=["",
+["Cooling and heating plant",["Air-cooled chiller","Water-cooled chiller","Process chiller (glycol / process cooling)","Cooling tower","Heat pump","Plate heat exchanger","Chilled water pump","Condenser water pump","Primary / secondary pump","Chilled water buffer tank","Boiler / hot water generator"]],
+["Air handling and room conditioning",["Air handling unit (AHU)","Fresh air / make-up air unit (MAU)","Fan coil unit (FCU)","Packaged / rooftop unit","Split-type AC unit","VRF/VRV outdoor unit","VRF/VRV indoor unit","Precision / cleanroom AC (CRAC / CRAH)","VAV / terminal unit","Air washer / evaporative cooler","Dehumidifier / desiccant unit","Humidifier","Duct heater / reheat coil"]],
+["Ventilation, extraction and filtration",["Exhaust fan","Roof ventilator","Fume / dust extraction system","Fan filter unit (FFU)","Filter bank (pre-filter / HEPA)","Air curtain","Fire / smoke damper"]],
+["Cold storage and process refrigeration",["Cold room / refrigeration unit","Refrigeration compressor rack","Ammonia / refrigerant system"]],
+["Drives, power and controls",["VFD","Soft starter / motor starter","Motor control center (MCC) / control panel","Thermostat / room controller","DDC controller","PLC / remote I/O module","Gateway / protocol converter","Power / energy meter"]],
+["Valves and actuators",["Control valve (2-way / 3-way)","Valve actuator","Damper actuator"]],
+["Sensors and meters",["Room temperature sensor","Duct temperature sensor","Water temperature sensor (CHWS / CHWR)","Humidity sensor","Dew point sensor","Room differential pressure sensor","Duct static pressure sensor","Filter differential pressure sensor / switch","Water pressure sensor","CO₂ sensor","Occupancy sensor","Refrigerant / ammonia leak detector","Flow meter (water / air)","Flow switch","BTU / energy meter"]],
+"Other"];
+var BRANDS=["","Carrier","Daikin","Trane","York / Johnson Controls","Mitsubishi Electric","LG","Samsung","Midea","Clivet","Panasonic","Hitachi","Siemens","Honeywell","Schneider Electric","Belimo","Danfoss","ABB","Delta","Grundfos","Rockwell / Allen-Bradley","Omron","Beckhoff","WAGO","Phoenix Contact","Other"];
+var IOT=["","Digital input (DI)","Digital output (DO)","Analog input (AI)","Analog output (AO)","Mixed / combo I/O","Temperature input (RTD / TC)","Pulse / counter","Communication module","Remote I/O / expansion","Other"];
+var PROTOS=["","BACnet/IP","BACnet MS/TP","Modbus TCP","Modbus RTU","LonWorks","KNX","M-Bus","MQTT","OPC UA","SNMP","PROFINET","PROFIBUS","EtherNet/IP","CC-Link","Hardwired (0–10 V / 4–20 mA / dry contact)","Pulse output","Proprietary / vendor-specific","None (standalone)","Unknown"];
+var YN=["","Yes","No","Unknown"];
+var INFO=[["proj","Project","text"],["site","Client / site","text"],["by","Surveyed by","text"],["date","Survey date","date"]];
+var KEY="hvac-site-survey-v1",S={f:{},areas:[]},lastType="";
+try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+S.f=S.f||{};S.areas=S.areas||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function $(id){return document.getElementById(id)}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function sel(opts,val,cb,label){var s=document.createElement("select");s.setAttribute("aria-label",label);
+  function add(parent,o){var p=mk("option",null,o||"Select…");p.value=o;parent.appendChild(p)}
+  opts.forEach(function(o){if(Array.isArray(o)){var g=document.createElement("optgroup");g.label=o[0];o[1].forEach(function(x){add(g,x)});s.appendChild(g)}else add(s,o)});
+  s.value=val||"";
+  if(val&&s.value!==val){var p=mk("option",null,val);p.value=val;s.appendChild(p);s.value=val}
+  s.onchange=function(){cb(s.value)};return s}
+function inp(val,cb,ph,type){var i=document.createElement("input");i.type=type||"text";i.value=val||"";if(ph)i.placeholder=ph;if(type==="number")i.min=0;i.oninput=function(){cb(i.value)};return i}
+function fld(label,node){var l=mk("label","f");l.appendChild(mk("span",null,label));l.appendChild(node);return l}
+function brandOf(e){return e.brand==="Other"?(e.brandX||"Other"):(e.brand||"Unspecified")}
+
+/* header fields */
+INFO.forEach(function(d){$("info").appendChild(fld(d[1],inp(S.f[d[0]],function(v){S.f[d[0]]=v;save()},"",d[2])))});
+
+function draw(){
+  var box=$("areas");box.innerHTML="";
+  if(!S.areas.length)box.appendChild(mk("div","card mute","No areas yet. Select Add area, then record the PLC and HVAC equipment found there."));
+  S.areas.forEach(function(a,ai){
+    a.eq=a.eq||[];
+    var c=mk("div","area"+(a.col?" col":""));
+    var h=mk("h2",null,(ai+1)+". "+(a.name||"Unnamed area"));
+    var em=mk("em",null,a.eq.length+" equipment line"+(a.eq.length===1?"":"s"));h.appendChild(em);
+    h.onclick=function(){a.col=!a.col;c.classList.toggle("col",!!a.col)};
+    c.appendChild(h);
+    var b=mk("div","body");
+    var g=mk("div","g");
+    g.appendChild(fld("Area / room name",inp(a.name,function(v){a.name=v;h.firstChild.nodeValue=(ai+1)+". "+(v||"Unnamed area");save()},"e.g. Chiller plant, Level 5 AHU room")));
+    g.appendChild(fld("Floor / building",inp(a.floor,function(v){a.floor=v;save()})));
+    b.appendChild(g);
+
+    /* PLC */
+    var p=mk("div","plc"+(a.plc==="Yes"?" yes":""));
+    p.appendChild(mk("h3",null,"Is there a PLC or controller in this area?"));
+    var pg=mk("div","g");pg.style.marginBottom="0";
+    pg.appendChild(fld("PLC / controller present",sel(YN,a.plc,function(v){a.plc=v;save();draw()},"PLC present")));
+    if(a.plc==="Yes"){
+      pg.appendChild(fld("PLC brand",sel(BRANDS,a.pb,function(v){a.pb=v;save();draw()},"PLC brand")));
+      if(a.pb==="Other")pg.appendChild(fld("Brand (other)",inp(a.pbx,function(v){a.pbx=v;save()})));
+      pg.appendChild(fld("Model / product number",inp(a.pm,function(v){a.pm=v;save()})));
+      pg.appendChild(fld("Communication protocol",sel(PROTOS,a.pp,function(v){a.pp=v;save()},"PLC protocol")));
+      pg.appendChild(fld("Panel location / remarks",inp(a.pr,function(v){a.pr=v;save()})));
+    }
+    p.appendChild(pg);
+    if(a.plc==="Yes"){
+      var ioh=mk("h3",null,"PLC I/O modules");ioh.style.margin="14px 0 8px";p.appendChild(ioh);
+      a.io=a.io||[];
+      a.io.forEach(function(m,mi){
+        var d=mk("div","eq"),hd=mk("div","hd");hd.appendChild(mk("span",null,"I/O module "+(mi+1)));
+        var x=mk("button","x","Remove");x.onclick=function(){a.io.splice(mi,1);save();draw()};hd.appendChild(x);d.appendChild(hd);
+        var q=mk("div","g");
+        q.appendChild(fld("I/O type",sel(IOT,m.type,function(v){m.type=v;save()},"I/O type")));
+        q.appendChild(fld("Brand",sel(BRANDS,m.brand,function(v){m.brand=v;save();draw()},"I/O brand")));
+        if(m.brand==="Other")q.appendChild(fld("Brand (other)",inp(m.brandX,function(v){m.brandX=v;save()})));
+        q.appendChild(fld("Product number",inp(m.model,function(v){m.model=v;save()})));
+        q.appendChild(fld("Quantity",inp(m.qty,function(v){m.qty=v;save()},"","number")));
+        d.appendChild(q);p.appendChild(d);
+      });
+      var ib=mk("button","btn red","Add I/O module");ib.onclick=function(){a.io.push({qty:"1"});save();draw()};p.appendChild(ib);
+    }
+    b.appendChild(p);
+
+    /* equipment */
+    b.appendChild(mk("h3",null,"HVAC equipment and sensors in this area"));
+    a.eq.forEach(function(e,ei){
+      var d=mk("div","eq"),hd=mk("div","hd"),t=mk("span",null,"Item "+(ei+1)+(e.type?" · "+e.type:""));
+      var x=mk("button","x","Remove");x.onclick=function(){if(confirm("Remove this equipment line?")){a.eq.splice(ei,1);save();draw()}};
+      hd.appendChild(t);hd.appendChild(x);d.appendChild(hd);
+      var q=mk("div","g");
+      q.appendChild(fld("Equipment type",sel(TYPES,e.type,function(v){e.type=v;t.textContent="Item "+(ei+1)+(v?" · "+v:"");save()},"Equipment type")));
+      q.appendChild(fld("Tag / ID",inp(e.tag,function(v){e.tag=v;save()},"e.g. CH-01")));
+      q.appendChild(fld("Quantity",inp(e.qty,function(v){e.qty=v;save()},"","number")));
+      q.appendChild(fld("Brand",sel(BRANDS,e.brand,function(v){e.brand=v;save();draw()},"Brand")));
+      if(e.brand==="Other")q.appendChild(fld("Brand (other)",inp(e.brandX,function(v){e.brandX=v;save()})));
+      q.appendChild(fld("Model / product number",inp(e.model,function(v){e.model=v;save()})));
+      q.appendChild(fld("Communication protocol",sel(PROTOS,e.proto,function(v){e.proto=v;save()},"Protocol")));
+      q.appendChild(fld("Comm. details",inp(e.det,function(v){e.det=v;save()},"ID, address, baud…")));
+      q.appendChild(fld("Remarks",inp(e.rem,function(v){e.rem=v;save()})));
+      d.appendChild(q);b.appendChild(d);
+    });
+    var ad=mk("div","add");
+    ad.appendChild(fld("Equipment type to add",sel(TYPES,lastType,function(v){lastType=v},"Type to add")));
+    var ab=mk("button","btn red","Add equipment");
+    ab.onclick=function(){a.eq.push({type:lastType,qty:"1"});save();draw()};
+    ad.appendChild(ab);
+    var rm=mk("button","btn","Remove area");
+    rm.onclick=function(){if(confirm("Remove this area and all its equipment?")){S.areas.splice(ai,1);save();draw();summary()}};
+    ad.appendChild(rm);
+    b.appendChild(ad);c.appendChild(b);box.appendChild(c);
+  });
+  summary();
+}
+
+/* summary */
+function tally(keyFn){
+  var m={};
+  S.areas.forEach(function(a){(a.eq||[]).forEach(function(e){
+    var k=keyFn(e),n=parseInt(e.qty,10)||0;
+    if(!m[k])m[k]={q:0,l:0};
+    m[k].q+=n;m[k].l++;
+  })});
+  return Object.keys(m).sort().map(function(k){return[k,m[k].q,m[k].l]});
+}
+function tbl(title,rows,c1){
+  var wrap=mk("div");wrap.appendChild(mk("h3",null,title));
+  if(!rows.length){wrap.appendChild(mk("p","mute","Nothing recorded yet."));return wrap}
+  var t=mk("table"),hr=mk("tr");
+  [c1,"Total quantity","Lines"].forEach(function(x,i){hr.appendChild(mk("th",i?"n":null,x))});
+  t.appendChild(hr);
+  rows.forEach(function(r){var tr=mk("tr");tr.appendChild(mk("td",null,r[0]));tr.appendChild(mk("td","n",r[1]));tr.appendChild(mk("td","n",r[2]));t.appendChild(tr)});
+  wrap.appendChild(t);return wrap;
+}
+function summary(){
+  var s=$("sum");s.innerHTML="";
+  var P=S.pre||{},pre=mk("div");pre.style.whiteSpace="pre-wrap";pre.appendChild(mk("h3",null,"Pre-assessment information"));
+  function prow(l,v){if(!v||(Array.isArray(v)&&!v.length))return;var d=mk("p");d.style.margin="4px 0";d.appendChild(mk("b",null,l+": "));d.appendChild(document.createTextNode(Array.isArray(v)?v.join("; "):v));pre.appendChild(d)}
+  prow("Project type",P.type);prow("Existing BMS / SCADA / PLC",P.existing);prow("Systems in scope",P.scope);prow("Scope description",P.scopeNote);prow("Objectives",P.obj);prow("Objective details",P.objNote);prow("Pain points",P.pain);prow("Pain point details",P.painNote);prow("Remarks",P.remarks);
+  if(pre.children.length===1)pre.appendChild(mk("p","mute","Nothing recorded yet."));
+  s.appendChild(pre);
+  var lines=0,qty=0,plc=0,noplc=0;
+  S.areas.forEach(function(a){
+    if(a.plc==="Yes")plc++;else if(a.plc==="No")noplc++;
+    (a.eq||[]).forEach(function(e){lines++;qty+=parseInt(e.qty,10)||0});
+  });
+  var st=mk("div","stats");
+  [["Areas",S.areas.length],["Areas with PLC",plc],["Areas without PLC",noplc],["Equipment lines",lines],["Total quantity",qty]].forEach(function(x){
+    var d=mk("div","stat");d.appendChild(mk("b",null,x[1]));d.appendChild(mk("span","mute",x[0]));st.appendChild(d)});
+  s.appendChild(st);
+  s.appendChild(tbl("By equipment type",tally(function(e){return e.type||"Unspecified"}),"Type"));
+  s.appendChild(tbl("By brand",tally(brandOf),"Brand"));
+  s.appendChild(tbl("By communication protocol",tally(function(e){return e.proto||"Unspecified"}),"Protocol"));
+  var pw=mk("div");pw.appendChild(mk("h3",null,"PLCs found"));
+  var found=S.areas.filter(function(a){return a.plc==="Yes"});
+  if(!found.length)pw.appendChild(mk("p","mute","No PLCs recorded yet."));
+  else{
+    var t=mk("table"),hr=mk("tr");
+    ["Area","Brand","Model / product number","Protocol"].forEach(function(x){hr.appendChild(mk("th",null,x))});t.appendChild(hr);
+    found.forEach(function(a){var tr=mk("tr");
+      [a.name||"Unnamed area",a.pb==="Other"?(a.pbx||"Other"):(a.pb||""),a.pm||"",a.pp||""].forEach(function(x){tr.appendChild(mk("td",null,x))});t.appendChild(tr)});
+    pw.appendChild(t);
+  }
+  s.appendChild(pw);
+  var iw=mk("div");iw.appendChild(mk("h3",null,"PLC I/O modules"));
+  var iorows=[],iotot=0;
+  S.areas.forEach(function(a){(a.io||[]).forEach(function(m){var n=parseInt(m.qty,10)||0;iotot+=n;iorows.push([a.name||"Unnamed area",m.type||"",brandOf(m),m.model||"",n])})});
+  if(!iorows.length)iw.appendChild(mk("p","mute","No I/O modules recorded yet."));
+  else{
+    var it=mk("table"),ih=mk("tr");
+    ["Area","I/O type","Brand","Product number","Qty"].forEach(function(x,i){ih.appendChild(mk("th",i===4?"n":null,x))});it.appendChild(ih);
+    iorows.forEach(function(r){var tr=mk("tr");r.forEach(function(x,i){tr.appendChild(mk("td",i===4?"n":null,x))});it.appendChild(tr)});
+    var tt=mk("tr");["Total","","","",iotot].forEach(function(x,i){var td=mk("td",i===4?"n":null,x);td.style.fontWeight="700";tt.appendChild(td)});it.appendChild(tt);
+    iw.appendChild(it);
+  }
+  s.appendChild(iw);
+}
+
+/* export as tab-separated text for Excel */
+function tsv(){
+  var rows=[["Area","Floor / building","PLC in area","PLC brand","PLC model","PLC protocol","Type","Tag","Qty","Brand","Model / product no.","Protocol","Comm. details","Remarks"]];
+  S.areas.forEach(function(a){
+    var pb=a.pb==="Other"?(a.pbx||"Other"):(a.pb||"");
+    var base=[a.name||"",a.floor||"",a.plc||"",pb,a.pm||"",a.pp||""];
+    if(!(a.eq||[]).length)rows.push(base.concat(["","","","","","","",""]));
+    (a.eq||[]).forEach(function(e){rows.push(base.concat([e.type||"",e.tag||"",e.qty||"",e.brand==="Other"?(e.brandX||"Other"):(e.brand||""),e.model||"",e.proto||"",e.det||"",e.rem||""]))});
+  });
+  var io=[];
+  S.areas.forEach(function(a){(a.io||[]).forEach(function(m){io.push([a.name||"",m.type||"",m.brand==="Other"?(m.brandX||"Other"):(m.brand||""),m.model||"",m.qty||""])})});
+  if(io.length){rows.push([]);rows.push(["PLC I/O modules"]);rows.push(["Area","I/O type","Brand","Product number","Qty"]);io.forEach(function(r){rows.push(r)})}
+  var P=S.pre||{},pr=[["Project type",P.type],["Existing BMS / SCADA / PLC",P.existing],["Systems in scope",P.scope],["Scope description",P.scopeNote],["Objectives",P.obj],["Objective details",P.objNote],["Pain points",P.pain],["Pain point details",P.painNote],["Remarks",P.remarks]].filter(function(r){return r[1]&&(!Array.isArray(r[1])||r[1].length)});
+  if(pr.length){rows.push([]);rows.push(["Pre-assessment information"]);pr.forEach(function(r){rows.push([r[0],Array.isArray(r[1])?r[1].join("; "):r[1]])})}
+  return rows.map(function(r){return r.map(function(c){return String(c).replace(/[\t\r\n]+/g," ")}).join("\t")}).join("\n");
+}
+$("copy").onclick=function(){
+  var t=tsv(),m=$("msg");
+  function ok(){m.textContent="Copied. Paste into Excel."}
+  function fb(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok()}catch(e){m.textContent="Copy is blocked in this view. Use Print / PDF instead."}document.body.removeChild(ta)}
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+};
+
+S.pre=S.pre||{};
+var SYS=["Chillers / chilled water plant","Cooling towers","AHUs / make-up air units","FCUs / split-type units","Cleanroom / precision AC","Exhaust / ventilation / dust extraction","Cold rooms / refrigeration","Boilers / heating","Pumps and VFDs","Sensors and meters","Electrical panels / MCCs"];
+var OBJ=["Centralized HVAC monitoring","Remote access and control","Energy monitoring and savings","Alarm and notification","Trending and reporting","Maintenance and runtime tracking","Stable temperature / humidity for production","Integrate with existing SCADA / BMS / PLC","Compliance or audit requirement"];
+var PAIN=["No visibility of HVAC status","High energy cost","Frequent equipment breakdowns","Manual logging and rounds","Inconsistent room temperature / humidity","Slow response to alarms","Multiple unconnected systems","Obsolete or unsupported controls","No documentation or point lists","Production loss from HVAC downtime"];
+function chk(key,list,cls){
+  S.pre[key]=S.pre[key]||[];
+  var w=mk("div","chk "+(cls||""));
+  list.forEach(function(o){
+    var l=document.createElement("label"),c=document.createElement("input");
+    c.type="checkbox";c.checked=S.pre[key].indexOf(o)>-1;l.className=c.checked?"on":"";
+    c.onchange=function(){var a=S.pre[key],i=a.indexOf(o);if(c.checked&&i<0)a.push(o);if(!c.checked&&i>-1)a.splice(i,1);l.classList.toggle("on",c.checked);save();summary()};
+    l.appendChild(c);l.appendChild(mk("span",null,o));w.appendChild(l);
+  });
+  return w;
+}
+function ta(label,key,ph){
+  var t=document.createElement("textarea");t.value=S.pre[key]||"";if(ph)t.placeholder=ph;
+  t.oninput=function(){S.pre[key]=t.value;save();summary()};
+  return fld(label,t);
+}
+function drawPre(){
+  var box=$("pre");box.innerHTML="";
+  function card(title,hint,nodes){var c=mk("div","card");c.appendChild(mk("h3",null,title));if(hint)c.appendChild(mk("p","mute",hint));nodes.forEach(function(n){c.appendChild(n)});box.appendChild(c)}
+  var g=mk("div","g");
+  g.appendChild(fld("Project type",sel(["","New installation","Retrofit / upgrade of existing controls","Integration with existing BMS / SCADA","Monitoring only (no control)","Assessment / feasibility only"],S.pre.type,function(v){S.pre.type=v;save();summary()},"Project type")));
+  g.appendChild(fld("Existing BMS / SCADA / PLC in place",sel(YN,S.pre.existing,function(v){S.pre.existing=v;save();summary()},"Existing system")));
+  var l1=mk("div","mute","Systems in scope");l1.style.fontSize="12px";
+  card("Project scope","What is included in this project.",[g,l1,chk("scope",SYS),ta("Scope description","scopeNote","Buildings, areas and lines covered, boundaries and exclusions")]);
+  card("Objective","What the client wants to achieve.",[chk("obj",OBJ),ta("Objective details","objNote","Target outcomes, KPIs, timeline")]);
+  card("Pain points","Problems the client is facing today.",[chk("pain",PAIN,"pain"),ta("Pain point details","painNote","Examples, frequency, cost or production impact")]);
+  card("Remarks","",[ta("Remarks","remarks","Contacts, access restrictions, safety requirements, follow-ups")]);
+}
+drawPre();
+$("addarea").onclick=function(){S.areas.push({name:"",eq:[]});save();draw();window.scrollTo(0,document.body.scrollHeight)};
+$("tabs").addEventListener("click",function(e){
+  var p=e.target.dataset&&e.target.dataset.p;if(!p)return;
+  document.querySelectorAll("#tabs [data-p]").forEach(function(b){b.classList.toggle("on",b.dataset.p===p)});
+  document.querySelectorAll(".panel").forEach(function(x){x.classList.toggle("on",x.id===p)});window.scrollTo(0,0);
+});
+$("print").onclick=function(){window.print()};
+document.querySelectorAll("[data-proxy]").forEach(function(b){b.onclick=function(){$(b.dataset.proxy).click()}});
+$("theme").onclick=function(){
+  var r=document.documentElement,d=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+  r.dataset.theme=d?"light":"dark";
+};
+$("reset").onclick=function(){
+  if(!confirm("Clear all areas, equipment and project details?"))return;
+  S={f:{},areas:[]};save();location.reload();
+};
+draw();
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
